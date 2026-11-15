@@ -5,16 +5,28 @@ public final class ArmazenamentoLeituras {
     private LeituraRuido[] dados = new LeituraRuido[1024];
     private int tamanho;
 
-    /** Complexidade amortizada O(1): adiciona uma leitura; em redimensionamentos isolados é O(N). */
+    /**
+     * Adiciona uma leitura sem impor limite ou descarte nesta versão.
+     * Complexidade amortizada O(1), pois normalmente grava na próxima posição; um redimensionamento isolado custa O(N) ao copiar os dados.
+     * Para N grande, a memória cresce linearmente e as raras ampliações podem causar uma pausa proporcional ao total já armazenado.
+     */
     public synchronized void adicionar(LeituraRuido leitura) {
         if (tamanho == dados.length) redimensionar();
         dados[tamanho++] = leitura;
     }
 
-    /** Complexidade O(1): retorna o contador já mantido. */
+    /**
+     * Retorna o contador de leituras já mantido.
+     * Complexidade O(1), pois não percorre os registros; apenas lê um campo.
+     * Assim, permanece rápido mesmo quando N é muito grande.
+     */
     public synchronized int tamanho() { return tamanho; }
 
-    /** Complexidade O(N): percorre todas as leituras para identificar os dez setores. */
+    /**
+     * Percorre as leituras para identificar os nomes dos 10 setores.
+     * Complexidade O(N), pois examina cada leitura uma vez e depois monta somente 10 linhas de resposta.
+     * Para N grande, o tempo de busca cresce linearmente, embora a saída continue pequena.
+     */
     public synchronized String listarSensores() {
         String[] nomes = new String[10];
         for (int indice = 0; indice < tamanho; indice++) {
@@ -44,7 +56,11 @@ public final class ArmazenamentoLeituras {
         }
     }
 
-    /** Complexidade O(N²): compara cada par possível e conta leituras críticas semelhantes. */
+    /**
+     * Compara cada par possível e conta leituras críticas semelhantes do mesmo setor.
+     * Complexidade O(N²), pois para cada leitura percorre todas as leituras posteriores, formando aproximadamente N²/2 comparações.
+     * Para N grande, esta é a operação mais custosa do sistema e o tempo de execução cresce rapidamente.
+     */
     public synchronized String analisarParesCriticos() {
         int pares = 0;
         StringBuilder exemplos = new StringBuilder();
@@ -59,12 +75,20 @@ public final class ArmazenamentoLeituras {
         return "pares=" + pares + "\n" + exemplos;
     }
 
-    /** Complexidade O(1): compara dois valores e seus identificadores. */
+    /**
+     * Decide se duas leituras formam um par crítico semelhante.
+     * Complexidade O(1), pois compara uma quantidade fixa de campos de duas leituras.
+     * Mesmo com N grande, cada comparação tem custo constante, mas ela ocorre O(N²) vezes durante a análise.
+     */
     private boolean formamParCritico(LeituraRuido primeira, LeituraRuido segunda) {
         return primeira.getSetorId() == segunda.getSetorId() && primeira.getDecibeis() >= 70 && segunda.getDecibeis() >= 70 && Math.abs(primeira.getDecibeis() - segunda.getDecibeis()) <= 5;
     }
 
-    /** Complexidade O(N): copia todas as leituras quando a capacidade física acaba. */
+    /**
+     * Dobra o vetor interno quando sua capacidade física se esgota.
+     * Complexidade O(N), pois copia todas as N leituras armazenadas no momento da ampliação.
+     * Para N grande, uma ampliação isolada pode ser perceptível, mas sua ocorrência esporádica mantém a inserção amortizada em O(1).
+     */
     private void redimensionar() {
         LeituraRuido[] novo = new LeituraRuido[dados.length * 2];
         for (int indice = 0; indice < dados.length; indice++) novo[indice] = dados[indice];

@@ -1,6 +1,6 @@
 # Monitoramento de Ruído Hospitalar - Avaliação II, Versão 1
 
-Versão cliente-servidor sem otimizações da disciplina Complexidade de Algoritmos. O cliente lê um CSV com 10.000 leituras de 10 decibelímetros e envia **cada** leitura ao servidor por HTTP. O servidor mantém todas as leituras, permite listar e ordenar os dados e executa a análise de pares críticos semelhantes em O(N²).
+Versão cliente-servidor sem otimizações da disciplina Complexidade de Algoritmos. Pelo menu, o cliente gera um CSV sintético com qualquer quantidade positiva **N** de leituras, distribuídas entre 10 decibelímetros. Depois, lê esse CSV e envia **cada** leitura ao servidor por HTTP. O servidor mantém todas as leituras, permite listar e ordenar os dados e executa a análise de pares críticos semelhantes em O(N²).
 
 ## Estrutura
 
@@ -27,7 +27,21 @@ cd cliente
 .\scripts\run.ps1
 ```
 
-Os valores padrão são `127.0.0.1` e porta `5000`. Os scripts aceitam `-Host` e `-Port` para alterar o destino. No menu do cliente, envie o CSV e depois use as opções de consulta, ordenação e análise.
+Os valores padrão são `127.0.0.1` e porta `5000`. Os scripts aceitam `-ServerHost` e `-Port` para alterar o destino. No menu do cliente, siga este fluxo:
+
+1. Escolha **1 Gerar CSV** e informe a quantidade total N desejada, por exemplo `10000`.
+2. Escolha **2 Enviar**. O cliente lê o CSV gerado e cria exatamente 10 threads, uma por decibelímetro.
+3. Use as opções de consultas, ordenação e análise no servidor.
+
+Exemplo com outra porta:
+
+```powershell
+cd servidor
+.\scripts\run.ps1 -ServerHost 127.0.0.1 -Port 5001
+
+cd ..\cliente
+.\scripts\run.ps1 -ServerHost 127.0.0.1 -Port 5001
+```
 
 ## Protocolo HTTP
 
@@ -48,4 +62,4 @@ cd ..\cliente
 .\scripts\test.ps1
 ```
 
-Não há controle por limiar, fila limitada ou deslocamento da análise ao cliente nesta versão. Essas otimizações pertencem à versão 2.
+Não há controle por limiar, fila limitada ou deslocamento da análise ao cliente nesta versão. O cliente envia todas as N leituras geradas; essas otimizações pertencem à versão 2.
