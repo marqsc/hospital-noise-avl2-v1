@@ -45,17 +45,6 @@ public final class ArmazenamentoLeituras {
         return resposta.toString();
     }
 
-    /** Complexidade O(N²): Bubble Sort manual em todas as leituras. Muitas leituras tornam a ordenação lenta. */
-    public synchronized void ordenarPorDecibeis() {
-        for (int limite = tamanho - 1; limite > 0; limite--) {
-            for (int indice = 0; indice < limite; indice++) {
-                if (dados[indice].getDecibeis() > dados[indice + 1].getDecibeis()) {
-                    LeituraRuido temporaria = dados[indice]; dados[indice] = dados[indice + 1]; dados[indice + 1] = temporaria;
-                }
-            }
-        }
-    }
-
     /**
      * Compara cada par possível e conta leituras críticas semelhantes do mesmo setor.
      * Complexidade O(N²), pois para cada leitura percorre todas as leituras posteriores, formando aproximadamente N²/2 comparações.

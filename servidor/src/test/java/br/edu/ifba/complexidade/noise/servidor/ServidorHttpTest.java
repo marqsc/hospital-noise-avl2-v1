@@ -13,7 +13,7 @@ public final class ServidorHttpTest {
         enviar(http, base, "2026-11-11T08:00:00Z,1,UTI,1,74"); enviar(http, base, "2026-11-11T08:00:01Z,1,UTI,2,70"); enviar(http, base, "2026-11-11T08:00:02Z,2,Recepcao,1,40");
         String status = obter(http, base + "/status", "GET"); if (!status.contains("leituras=3")) throw new AssertionError("Contagem incorreta.");
         String sensores = obter(http, base + "/sensores", "GET"); if (!sensores.contains("UTI")) throw new AssertionError("Setor ausente.");
-        obter(http, base + "/ordenar", "POST"); String pares = obter(http, base + "/analise/pares", "POST"); if (!pares.contains("pares=1")) throw new AssertionError("Análise O(N²) incorreta.");
+        String pares = obter(http, base + "/analise/pares", "POST"); if (!pares.contains("pares=1")) throw new AssertionError("Análise O(N²) incorreta.");
         servidor.parar(); System.out.println("Teste do servidor passou.");
     }
     private static void enviar(HttpClient h,String base,String corpo)throws Exception{HttpResponse<String> r=h.send(HttpRequest.newBuilder(URI.create(base+"/leituras")).POST(HttpRequest.BodyPublishers.ofString(corpo)).build(),HttpResponse.BodyHandlers.ofString());if(r.statusCode()!=201)throw new AssertionError(r.body());}

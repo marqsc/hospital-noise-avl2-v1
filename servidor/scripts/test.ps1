@@ -6,3 +6,4 @@ $main = Get-ChildItem (Join-Path $root 'src/main/java') -Recurse -Filter '*.java
 $tests = Get-ChildItem (Join-Path $root 'src/test/java') -Recurse -Filter '*.java'
 javac --release 21 --add-modules jdk.httpserver -d $out $main.FullName $tests.FullName
 java --add-modules jdk.httpserver -cp $out br.edu.ifba.complexidade.noise.servidor.ServidorHttpTest
+if ($LASTEXITCODE -ne 0) { throw 'Teste do servidor falhou.' }

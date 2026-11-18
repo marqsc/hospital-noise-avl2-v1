@@ -1,6 +1,6 @@
 # Monitoramento de Ruído Hospitalar - Avaliação II, Versão 1
 
-Versão cliente-servidor sem otimizações da disciplina Complexidade de Algoritmos. Pelo menu, o cliente gera um CSV sintético com qualquer quantidade positiva **N** de leituras, distribuídas entre 10 decibelímetros. Depois, lê esse CSV e envia **cada** leitura ao servidor por HTTP. O servidor mantém todas as leituras, permite listar e ordenar os dados e executa a análise de pares críticos semelhantes em O(N²).
+Versão cliente-servidor sem otimizações da disciplina Complexidade de Algoritmos. O cliente lê um CSV fixo com dados mockados e envia **cada** leitura ao servidor por HTTP. O servidor mantém todas as leituras, permite listá-las e executa a análise de pares críticos semelhantes em O(N²).
 
 ## Estrutura
 
@@ -27,11 +27,9 @@ cd cliente
 .\scripts\run.ps1
 ```
 
-Os valores padrão são `127.0.0.1` e porta `5000`. Os scripts aceitam `-ServerHost` e `-Port` para alterar o destino. No menu do cliente, siga este fluxo:
+Os valores padrão são `127.0.0.1` e porta `5000`. Os scripts aceitam `-ServerHost` e `-Port` para alterar o destino. O menu do cliente possui as opções `1 Enviar`, `2 Sensores`, `3 Leituras`, `4 Analisar O(N²)` e `0 Sair`. Escolha **1 Enviar** para ler o CSV fixo e transmiti-lo com exatamente 10 threads, uma por decibelímetro.
 
-1. Escolha **1 Gerar CSV** e informe a quantidade total N desejada, por exemplo `10000`.
-2. Escolha **2 Enviar**. O cliente lê o CSV gerado e cria exatamente 10 threads, uma por decibelímetro.
-3. Use as opções de consultas, ordenação e análise no servidor.
+O arquivo `cliente/dados/leituras-ruido.csv` contém 10.000 leituras mockadas: 1.000 por setor. Para cada setor, as leituras estão espaçadas em 30 minutos, sempre entre 07:00 e 22:00, ao longo de datas consecutivas.
 
 Exemplo com outra porta:
 
@@ -49,7 +47,6 @@ cd ..\cliente
 - `GET /status`: retorna quantidade de leituras armazenadas.
 - `GET /sensores`: lista os 10 setores.
 - `GET /leituras`: imprime todas as leituras armazenadas.
-- `POST /ordenar`: executa Bubble Sort manual no servidor.
 - `POST /analise/pares`: executa a funcionalidade O(N²) no servidor.
 
 ## Testes
@@ -62,4 +59,4 @@ cd ..\cliente
 .\scripts\test.ps1
 ```
 
-Não há controle por limiar, fila limitada ou deslocamento da análise ao cliente nesta versão. O cliente envia todas as N leituras geradas; essas otimizações pertencem à versão 2.
+Não há controle por limiar, fila limitada, geração de dados pelo programa ou deslocamento da análise ao cliente nesta versão. O cliente envia todas as 10.000 leituras mockadas; essas otimizações pertencem à versão 2.

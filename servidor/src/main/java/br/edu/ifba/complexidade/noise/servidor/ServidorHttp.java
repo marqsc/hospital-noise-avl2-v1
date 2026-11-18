@@ -26,7 +26,6 @@ public final class ServidorHttp {
         servidor.createContext("/status", this::status);
         servidor.createContext("/leituras", this::leituras);
         servidor.createContext("/sensores", this::sensores);
-        servidor.createContext("/ordenar", this::ordenar);
         servidor.createContext("/analise/pares", this::analisar);
     }
 
@@ -64,12 +63,6 @@ public final class ServidorHttp {
      * Para N grande, a resposta pode ser extensa e demandar tempo de serialização, rede e memória no cliente.
      */
     private void leiturasListadas(HttpExchange troca) throws IOException { responder(troca, "GET", armazenamento.listarLeituras(), 200); }
-    /**
-     * Ordena manualmente todas as leituras por decibéis.
-     * Complexidade O(N²), porque o Bubble Sort compara repetidamente pares de posições.
-     * Para N grande, o número de comparações cresce rapidamente e a operação pode demorar bastante.
-     */
-    private void ordenar(HttpExchange troca) throws IOException { if (!"POST".equals(troca.getRequestMethod())) { responder(troca, "POST", "Método não permitido\n", 405); return; } armazenamento.ordenarPorDecibeis(); responder(troca, "", "ordenadas=" + armazenamento.tamanho() + "\n", 200); }
     /**
      * Executa no servidor a funcionalidade de maior complexidade da Avaliação I.
      * Complexidade O(N²), pois o armazenamento compara pares de leituras para encontrar pares críticos semelhantes.

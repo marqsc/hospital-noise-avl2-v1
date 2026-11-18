@@ -62,6 +62,6 @@ public final class LeituraRuido {
     /**
      * Retorna o valor de ruído em decibéis.
      * Complexidade O(1), pois lê um campo simples; é independente de N.
-     * É chamado muitas vezes pelo Bubble Sort e pela análise, mas cada chamada individual é constante.
+     * É chamado muitas vezes pela análise de pares, mas cada chamada individual é constante.
      */ public int getDecibeis() { return decibeis; }
 }
