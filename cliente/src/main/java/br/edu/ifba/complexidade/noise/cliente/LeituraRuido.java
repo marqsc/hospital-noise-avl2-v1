@@ -1,38 +1,52 @@
 package br.edu.ifba.complexidade.noise.cliente;
 
-/** Representa uma linha do CSV a ser enviada ao servidor. */
+/** Representa uma leitura bruta do CSV fixo, sem setor atribuído. */
 public final class LeituraRuido {
-    private final String linha; private final int setorId;
+    private static final String[] SETORES = {
+        "UTI", "Emergencia", "Recepcao", "Centro Cirurgico", "Enfermaria",
+        "Laboratorio", "Radiologia", "Pediatria", "Farmacia", "Administracao"
+    };
+    private final String timestamp;
+    private final int numeroLeitura;
+    private final int decibeis;
+
     /**
-     * Valida e armazena uma leitura com quantidade fixa de campos.
-     * Complexidade O(1), pois realiza um número fixo de verificações; não percorre todas as N leituras.
-     * Mesmo para N grande, o custo de cada construção é constante, embora ela seja repetida uma vez por registro.
+     * Valida e armazena uma leitura com data, número e decibéis.
+     * Complexidade O(1), pois verifica uma quantidade fixa de campos; não depende de N.
+     * Para N grande, o custo por objeto permanece constante, embora seja repetido para cada registro do CSV.
      */
-    public LeituraRuido(String timestamp, int setorId, String setorNome, int numero, int decibeis) {
-        if (timestamp == null || timestamp.isBlank() || setorId < 1 || setorId > 10 || setorNome == null || setorNome.isBlank() || numero < 1 || decibeis < 0) throw new IllegalArgumentException("Leitura inválida.");
-        this.setorId = setorId; this.linha = timestamp + "," + setorId + "," + setorNome + "," + numero + "," + decibeis;
+    public LeituraRuido(String timestamp, int numeroLeitura, int decibeis) {
+        if (timestamp == null || timestamp.isBlank() || numeroLeitura < 1 || decibeis < 0) {
+            throw new IllegalArgumentException("Leitura inválida.");
+        }
+        this.timestamp = timestamp;
+        this.numeroLeitura = numeroLeitura;
+        this.decibeis = decibeis;
     }
+
     /**
-     * Interpreta uma única linha CSV recebida ou lida do arquivo.
-     * Complexidade O(1) em relação a N, pois o protocolo possui cinco campos; considerando o tamanho C da linha, a separação custa O(C).
-     * Para N grande, essa operação é repetida N vezes e contribui linearmente para o carregamento total.
+     * Interpreta uma linha do CSV fixo de três campos.
+     * Complexidade O(1) em relação a N; considerando C caracteres da linha, a separação custa O(C).
+     * Para N grande, essa operação é repetida N vezes e compõe o custo linear de carregamento.
      */
     public static LeituraRuido fromCsv(String linha) {
-        String[] c = linha == null ? new String[0] : linha.trim().split(",", -1);
-        if (c.length != 5) throw new IllegalArgumentException("Linha CSV inválida.");
-        try { return new LeituraRuido(c[0].trim(), Integer.parseInt(c[1].trim()), c[2].trim(), Integer.parseInt(c[3].trim()), Integer.parseInt(c[4].trim())); }
-        catch (NumberFormatException e) { throw new IllegalArgumentException("Valores numéricos inválidos no CSV."); }
+        String[] campos = linha == null ? new String[0] : linha.trim().split(",", -1);
+        if (campos.length != 3) throw new IllegalArgumentException("Linha CSV inválida.");
+        try {
+            return new LeituraRuido(campos[0].trim(), Integer.parseInt(campos[1].trim()), Integer.parseInt(campos[2].trim()));
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Valores numéricos inválidos no CSV.");
+        }
     }
+
     /**
-     * Retorna a representação CSV já armazenada.
-     * Complexidade O(1), pois apenas devolve uma referência; não depende do total N de leituras.
-     * Portanto, não cria atraso adicional quando muitas leituras são enviadas.
+     * Monta a linha de protocolo e atribui o setor com base no identificador do sensor de envio.
+     * Complexidade O(1), pois calcula um resto de divisão e combina seis campos fixos.
+     * Para N grande, é chamada uma vez por leitura e contribui linearmente para o envio completo.
      */
-    public String toCsv() { return linha; }
-    /**
-     * Retorna o identificador do setor da leitura.
-     * Complexidade O(1), pois acessa um único atributo; o custo não aumenta com N.
-     * Em volumes grandes, continua sendo uma operação barata em cada agrupamento.
-     */
-    public int getSetorId() { return setorId; }
+    public String toCsvComSensor(int sensorId) {
+        if (sensorId < 1) throw new IllegalArgumentException("Sensor inválido.");
+        int setorId = ((sensorId - 1) % SETORES.length) + 1;
+        return timestamp + "," + setorId + "," + SETORES[setorId - 1] + "," + numeroLeitura + "," + decibeis + "," + sensorId;
+    }
 }

@@ -7,14 +7,15 @@ public final class LeituraRuido {
     private final String setorNome;
     private final int numeroLeitura;
     private final int decibeis;
+    private final int sensorId;
 
     /**
-     * Valida e armazena uma leitura com cinco campos.
+     * Valida e armazena uma leitura vinculada a um sensor.
      * Complexidade O(1), pois realiza uma quantidade fixa de validações; não depende do total N.
      * Para N grande, continua barata por registro, embora seja executada uma vez por recebimento.
      */
-    public LeituraRuido(String timestamp, int setorId, String setorNome, int numeroLeitura, int decibeis) {
-        if (timestamp == null || timestamp.isBlank() || setorId < 1 || setorNome == null || setorNome.isBlank() || numeroLeitura < 1 || decibeis < 0) {
+    public LeituraRuido(String timestamp, int setorId, String setorNome, int numeroLeitura, int decibeis, int sensorId) {
+        if (timestamp == null || timestamp.isBlank() || setorId < 1 || setorNome == null || setorNome.isBlank() || numeroLeitura < 1 || decibeis < 0 || sensorId < 1) {
             throw new IllegalArgumentException("Leitura inválida.");
         }
         this.timestamp = timestamp;
@@ -22,28 +23,29 @@ public final class LeituraRuido {
         this.setorNome = setorNome;
         this.numeroLeitura = numeroLeitura;
         this.decibeis = decibeis;
+        this.sensorId = sensorId;
     }
 
     /**
-     * Interpreta uma única linha CSV enviada pelo cliente.
-     * Complexidade O(1) em relação a N, pois há cinco campos; considerando C caracteres da linha, a separação custa O(C).
+     * Interpreta uma única linha do protocolo enviada pelo cliente.
+     * Complexidade O(1) em relação a N, pois há seis campos; considerando C caracteres da linha, a separação custa O(C).
      * Para N grande, é repetida N vezes, tornando o custo total de recepção linear.
      */
     public static LeituraRuido fromCsv(String linha) {
         String[] campos = linha == null ? new String[0] : linha.trim().split(",", -1);
-        if (campos.length != 5) throw new IllegalArgumentException("Formato esperado: timestamp,setorId,setorNome,numeroLeitura,decibeis");
+        if (campos.length != 6) throw new IllegalArgumentException("Formato esperado: timestamp,setorId,setorNome,numeroLeitura,decibeis,sensorId");
         try {
-            return new LeituraRuido(campos[0].trim(), Integer.parseInt(campos[1].trim()), campos[2].trim(), Integer.parseInt(campos[3].trim()), Integer.parseInt(campos[4].trim()));
+            return new LeituraRuido(campos[0].trim(), Integer.parseInt(campos[1].trim()), campos[2].trim(), Integer.parseInt(campos[3].trim()), Integer.parseInt(campos[4].trim()), Integer.parseInt(campos[5].trim()));
         } catch (NumberFormatException exception) {
             throw new IllegalArgumentException("Campos numéricos inválidos.");
         }
     }
 
     /**
-     * Monta a linha CSV da leitura.
-     * Complexidade O(1) em relação a N, pois combina cinco campos de tamanho limitado.
+     * Monta a linha de protocolo da leitura, incluindo o sensor responsável pelo envio.
+     * Complexidade O(1) em relação a N, pois combina seis campos de tamanho limitado.
      * Para N grande, será chamada muitas vezes em listagens, que por isso têm custo O(N).
-     */ public String toCsv() { return timestamp + "," + setorId + "," + setorNome + "," + numeroLeitura + "," + decibeis; }
+     */ public String toCsv() { return timestamp + "," + setorId + "," + setorNome + "," + numeroLeitura + "," + decibeis + "," + sensorId; }
     /**
      * Retorna o identificador do setor.
      * Complexidade O(1), pois acessa um campo; seu custo não depende de N.
@@ -64,4 +66,9 @@ public final class LeituraRuido {
      * Complexidade O(1), pois lê um campo simples; é independente de N.
      * É chamado muitas vezes pela análise de pares, mas cada chamada individual é constante.
      */ public int getDecibeis() { return decibeis; }
+    /**
+     * Retorna o identificador do sensor que transmitiu a leitura.
+     * Complexidade O(1), pois acessa um único campo; não depende de N.
+     * É usado para contabilizar as leituras distribuídas entre os sensores configurados.
+     */ public int getSensorId() { return sensorId; }
 }

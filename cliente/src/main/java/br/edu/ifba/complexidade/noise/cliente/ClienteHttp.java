@@ -12,7 +12,7 @@ public final class ClienteHttp {
      * Envia uma leitura individual ao endpoint do servidor.
      * Complexidade O(1) em relação a N, pois o corpo contém uma única leitura de tamanho limitado; o tempo real inclui a latência de rede.
      * Para N grande, é chamado N vezes e o custo acumulado de comunicação cresce linearmente.
-     */ public void enviar(LeituraRuido l)throws IOException,InterruptedException{ executar(HttpRequest.newBuilder(URI.create(base+"/leituras")).header("Content-Type","text/plain; charset=utf-8").POST(HttpRequest.BodyPublishers.ofString(l.toCsv())).build(),201); }
+     */ public void enviar(LeituraRuido l, int sensorId)throws IOException,InterruptedException{ executar(HttpRequest.newBuilder(URI.create(base+"/leituras")).header("Content-Type","text/plain; charset=utf-8").POST(HttpRequest.BodyPublishers.ofString(l.toCsvComSensor(sensorId))).build(),201); }
     /**
      * Consulta uma rota HTTP e devolve sua resposta textual.
      * Complexidade O(R), pois recebe e monta R bytes de resposta; consultas como /leituras podem retornar dados de N registros.

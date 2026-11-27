@@ -23,24 +23,39 @@ public final class ArmazenamentoLeituras {
     public synchronized int tamanho() { return tamanho; }
 
     /**
-     * Percorre as leituras para identificar os nomes dos 10 setores.
-     * Complexidade O(N), pois examina cada leitura uma vez e depois monta somente 10 linhas de resposta.
-     * Para N grande, o tempo de busca cresce linearmente, embora a saída continue pequena.
+     * Percorre as leituras para contabilizar cada sensor conforme seu setor cadastrado.
+     * Complexidade O(N + S), pois examina N leituras e monta S linhas, onde S é o maior identificador de sensor recebido.
+     * Para N grande, o tempo de busca cresce linearmente; uma quantidade muito alta de sensores também amplia a resposta.
      */
     public synchronized String listarSensores() {
-        String[] nomes = new String[10];
+        int maiorSensor = 0;
         for (int indice = 0; indice < tamanho; indice++) {
             LeituraRuido leitura = dados[indice];
-            if (leitura.getSetorId() <= 10 && nomes[leitura.getSetorId() - 1] == null) nomes[leitura.getSetorId() - 1] = leitura.getSetorNome();
+            if (leitura.getSensorId() > maiorSensor) maiorSensor = leitura.getSensorId();
+        }
+        int[] quantidades = new int[maiorSensor];
+        String[] nomesSetores = new String[10];
+        for (int indice = 0; indice < tamanho; indice++) {
+            LeituraRuido leitura = dados[indice];
+            int sensor = leitura.getSensorId() - 1;
+            quantidades[sensor]++;
+            nomesSetores[leitura.getSetorId() - 1] = leitura.getSetorNome();
         }
         StringBuilder resposta = new StringBuilder();
-        for (int setor = 0; setor < nomes.length; setor++) resposta.append(setor + 1).append(",").append(nomes[setor] == null ? "sem leituras" : nomes[setor]).append("\n");
+        for (int sensor = 0; sensor < quantidades.length; sensor++) {
+            int setor = sensor % 10;
+            resposta.append("sensor-").append(sensor + 1).append(",setor=").append(setor + 1).append(",").append(nomesSetores[setor]).append(",leituras=").append(quantidades[sensor]).append("\n");
+        }
         return resposta.toString();
     }
 
-    /** Complexidade O(N): imprime cada leitura preservada no servidor. Para N grande, a resposta fica extensa. */
+    /**
+     * Lista as leituras preservadas, identificando o setor de origem e o sensor responsável pelo envio.
+     * Complexidade O(N), pois monta uma linha para cada uma das N leituras armazenadas.
+     * Para N grande, a resposta fica extensa e pode demandar mais tempo de transmissão e memória no cliente.
+     */
     public synchronized String listarLeituras() {
-        StringBuilder resposta = new StringBuilder();
+        StringBuilder resposta = new StringBuilder("timestamp,setorSensorId,setorSensorNome,numeroLeitura,decibeis,sensorEnvioId\n");
         for (int indice = 0; indice < tamanho; indice++) resposta.append(dados[indice].toCsv()).append("\n");
         return resposta.toString();
     }

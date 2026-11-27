@@ -9,5 +9,7 @@ java -cp $out br.edu.ifba.complexidade.noise.cliente.LeitorCsvTest
 if ($LASTEXITCODE -ne 0) { throw 'Teste do CSV falhou.' }
 java -cp $out br.edu.ifba.complexidade.noise.cliente.DadosMockadosTest
 if ($LASTEXITCODE -ne 0) { throw 'Teste dos dados mockados falhou.' }
+java -cp $out br.edu.ifba.complexidade.noise.cliente.DistribuidorLeiturasTest
+if ($LASTEXITCODE -ne 0) { throw 'Teste do distribuidor falhou.' }
 java --add-modules jdk.httpserver -cp $out br.edu.ifba.complexidade.noise.cliente.EnvioParaleloTest
 if ($LASTEXITCODE -ne 0) { throw 'Teste do envio paralelo falhou.' }
